@@ -15,6 +15,21 @@
   const FILTERED_SOURCE_KEY = Symbol("xkeFilteredSource");
   const FILTERED_TEXT_KEY = Symbol("xkeFilteredText");
   const seenOperations = new Set();
+  const status = {
+    installed: true,
+    seenOperations,
+    fetchRequests: 0,
+    xhrRequests: 0,
+    lastOperationName: "",
+    lastRemovedCount: 0,
+    lastError: "",
+  };
+
+  window.__xkePageHookStatus = status;
+  document.documentElement?.setAttribute(
+    "data-xke-page-hook",
+    "installed",
+  );
 
   installFetchHook();
   installXhrHook();
@@ -32,6 +47,8 @@
         return response;
       }
 
+      status.fetchRequests += 1;
+      status.lastOperationName = operationName;
       logSeenOperation(operationName);
       const keyword = getKeyword();
 
@@ -45,6 +62,8 @@
           responseJson,
           keyword,
         );
+
+        status.lastRemovedCount = removedCount;
 
         if (removedCount === 0) {
           return response;
@@ -62,6 +81,7 @@
           },
         });
       } catch (error) {
+        status.lastError = String(error);
         console.warn(
           `[page-hook] fetch ${operationName} passed through`,
           error,
@@ -80,6 +100,16 @@
       ...rest
     ) {
       this[REQUEST_URL_KEY] = getRequestUrl(url);
+
+      const operationName = extractOperationName(
+        this[REQUEST_URL_KEY],
+      );
+
+      if (isTargetOperation(operationName)) {
+        status.xhrRequests += 1;
+        status.lastOperationName = operationName;
+      }
+
       return originalOpen.call(this, method, url, ...rest);
     };
 
@@ -190,11 +220,13 @@
       const filteredText = JSON.stringify(responseJson);
       xhr[FILTERED_SOURCE_KEY] = originalText;
       xhr[FILTERED_TEXT_KEY] = filteredText;
+      status.lastRemovedCount = removedCount;
       console.info(
         `[page-hook] xhr ${operationName} removed ${removedCount}`,
       );
       return filteredText;
     } catch (error) {
+      status.lastError = String(error);
       console.warn(
         `[page-hook] xhr ${operationName} passed through`,
         error,
@@ -210,6 +242,8 @@
         getKeyword(),
       );
 
+      status.lastRemovedCount = removedCount;
+
       if (removedCount > 0) {
         console.info(
           `[page-hook] xhr ${operationName} removed ${removedCount}`,
@@ -218,6 +252,7 @@
 
       return responseJson;
     } catch (error) {
+      status.lastError = String(error);
       console.warn(
         `[page-hook] xhr ${operationName} passed through`,
         error,
@@ -453,6 +488,7 @@
     }
 
     seenOperations.add(operationName);
+    status.lastOperationName = operationName;
     console.info("[page-hook] seen operation", operationName);
   }
 })();
