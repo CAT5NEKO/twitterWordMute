@@ -25,15 +25,44 @@
     lastError: "",
   };
 
+  const badge = createBadge();
+
   window.__xkePageHookStatus = status;
   document.documentElement?.setAttribute(
     "data-xke-page-hook",
     "installed",
   );
+  mountBadge();
 
   installFetchHook();
   installXhrHook();
   console.info("[page-hook] installed");
+
+  function createBadge() {
+    const element = document.createElement("div");
+    element.id = "xke-page-hook-badge";
+    element.textContent = "XKE hook";
+    element.style.cssText =
+      "position:fixed;z-index:2147483647;right:8px;bottom:8px;" +
+      "background:#1d9bf0;color:#fff;font:12px system-ui,sans-serif;" +
+      "padding:4px 8px;border-radius:999px;pointer-events:none;opacity:.9;";
+    return element;
+  }
+
+  function mountBadge() {
+    const root = document.documentElement;
+
+    if (!root) {
+      setTimeout(mountBadge, 50);
+      return;
+    }
+
+    root.append(badge);
+  }
+
+  function updateBadge(message) {
+    badge.textContent = message;
+  }
 
   function installFetchHook() {
     const originalFetch = window.fetch;
@@ -50,6 +79,7 @@
       status.fetchRequests += 1;
       status.lastOperationName = operationName;
       logSeenOperation(operationName);
+      updateBadge(`XKE ${operationName}`);
       const keyword = getKeyword();
 
       if (!keyword) {
@@ -64,6 +94,9 @@
         );
 
         status.lastRemovedCount = removedCount;
+        updateBadge(
+          `XKE ${operationName} removed ${removedCount}`,
+        );
 
         if (removedCount === 0) {
           return response;
@@ -82,6 +115,7 @@
         });
       } catch (error) {
         status.lastError = String(error);
+        updateBadge(`XKE ${operationName} error`);
         console.warn(
           `[page-hook] fetch ${operationName} passed through`,
           error,
@@ -108,6 +142,7 @@
       if (isTargetOperation(operationName)) {
         status.xhrRequests += 1;
         status.lastOperationName = operationName;
+        updateBadge(`XKE ${operationName}`);
       }
 
       return originalOpen.call(this, method, url, ...rest);
@@ -221,12 +256,16 @@
       xhr[FILTERED_SOURCE_KEY] = originalText;
       xhr[FILTERED_TEXT_KEY] = filteredText;
       status.lastRemovedCount = removedCount;
+      updateBadge(
+        `XKE ${operationName} removed ${removedCount}`,
+      );
       console.info(
         `[page-hook] xhr ${operationName} removed ${removedCount}`,
       );
       return filteredText;
     } catch (error) {
       status.lastError = String(error);
+      updateBadge(`XKE ${operationName} error`);
       console.warn(
         `[page-hook] xhr ${operationName} passed through`,
         error,
@@ -489,6 +528,7 @@
 
     seenOperations.add(operationName);
     status.lastOperationName = operationName;
+    updateBadge(`XKE ${operationName}`);
     console.info("[page-hook] seen operation", operationName);
   }
 })();
