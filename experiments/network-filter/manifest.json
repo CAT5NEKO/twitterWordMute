@@ -22,7 +22,8 @@
   ],
   "host_permissions": [
     "https://x.com/*",
-    "https://www.x.com/*"
+    "https://www.x.com/*",
+    "https://api.x.com/*"
   ],
   "background": {
     "scripts": [

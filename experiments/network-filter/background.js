@@ -1,6 +1,10 @@
 import { filterTimelineResponse } from "./response-filter.js";
 
 const STORAGE_KEY = "networkSpikeKeyword";
+const REQUEST_URL_PATTERNS = [
+  "https://x.com/i/api/graphql/*",
+  "https://api.x.com/graphql/*",
+];
 const TARGET_OPERATIONS = new Set([
   "HomeTimeline",
   "HomeLatestTimeline",
@@ -16,6 +20,7 @@ const TARGET_OPERATIONS = new Set([
 let activeKeyword = "";
 const seenOperationNames = new Set();
 
+console.info("[network-spike] background loaded");
 loadActiveKeyword();
 
 browser.storage.onChanged.addListener((changes, areaName) => {
@@ -29,7 +34,7 @@ browser.storage.onChanged.addListener((changes, areaName) => {
 browser.webRequest.onBeforeSendHeaders.addListener(
   removeAcceptEncodingHeader,
   {
-    urls: ["https://x.com/i/api/graphql/*"],
+    urls: REQUEST_URL_PATTERNS,
     types: ["xmlhttprequest"],
   },
   ["blocking", "requestHeaders"],
@@ -38,7 +43,7 @@ browser.webRequest.onBeforeSendHeaders.addListener(
 browser.webRequest.onBeforeRequest.addListener(
   createResponseFilter,
   {
-    urls: ["https://x.com/i/api/graphql/*"],
+    urls: REQUEST_URL_PATTERNS,
     types: ["xmlhttprequest"],
   },
   ["blocking"],
