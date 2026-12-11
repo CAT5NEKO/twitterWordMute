@@ -5,7 +5,7 @@
   "description": "Xの投稿をキーワードで非表示にするFirefox拡張機能",
   "browser_specific_settings": {
     "gecko": {
-      "id": "x-keyword-eraser@local",
+      "id": "x-keyword-eraser@example.com",
       "data_collection_permissions": {
         "required": [
           "none"
