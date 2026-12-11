@@ -87,11 +87,35 @@ h1 {
   background: var(--accent-hover);
 }
 
+.secondary-button {
+  width: 100%;
+  margin-top: 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 10px 12px;
+}
+
+.secondary-button:hover {
+  background: rgba(29, 155, 240, 0.08);
+}
+
 .status-text {
   min-height: 1.4em;
   margin: 10px 0 0;
   color: var(--text-secondary);
   font-size: 12px;
+}
+
+.background-status {
+  margin: 10px 0 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  overflow-wrap: anywhere;
 }
 
 .hint {

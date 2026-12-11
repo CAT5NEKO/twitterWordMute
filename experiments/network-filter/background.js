@@ -18,6 +18,10 @@ const TARGET_OPERATIONS = new Set([
 ]);
 
 let activeKeyword = "";
+let observedRequestCount = 0;
+let targetRequestCount = 0;
+let lastOperationName = "";
+let lastRemovedCount = 0;
 const seenOperationNames = new Set();
 
 console.info("[network-spike] background loaded");
@@ -30,6 +34,23 @@ browser.storage.onChanged.addListener((changes, areaName) => {
   activeKeyword = normalizeKeyword(changes[STORAGE_KEY].newValue);
   console.info("[network-spike] keyword changed", activeKeyword);
 });
+
+browser.runtime.onMessage.addListener(
+  (message, _sender, sendResponse) => {
+    if (message?.type !== "network-spike:get-status") {
+      return;
+    }
+
+    sendResponse({
+      loaded: true,
+      keyword: activeKeyword,
+      observedRequestCount,
+      targetRequestCount,
+      lastOperationName,
+      lastRemovedCount,
+    });
+  },
+);
 
 browser.webRequest.onBeforeSendHeaders.addListener(
   removeAcceptEncodingHeader,
@@ -71,6 +92,9 @@ function removeAcceptEncodingHeader(details) {
 function createResponseFilter(details) {
   const operationName = extractOperationName(details.url);
 
+  observedRequestCount += 1;
+  lastOperationName = operationName;
+
   if (!seenOperationNames.has(operationName)) {
     seenOperationNames.add(operationName);
     console.info(
@@ -82,6 +106,8 @@ function createResponseFilter(details) {
   if (!TARGET_OPERATIONS.has(operationName)) {
     return {};
   }
+
+  targetRequestCount += 1;
 
   const filter = browser.webRequest.filterResponseData(
     details.requestId,
@@ -121,6 +147,8 @@ function processResponseChunks(chunks, operationName, filter) {
       activeKeyword,
     );
 
+    lastRemovedCount = removedCount;
+
     console.info(
       `[network-spike] ${operationName} removed ${removedCount}`,
     );
@@ -135,6 +163,7 @@ function processResponseChunks(chunks, operationName, filter) {
     filter.write(new TextEncoder().encode(filteredText));
     filter.close();
   } catch (error) {
+    lastRemovedCount = -1;
     filter.write(originalBytes);
     filter.close();
     console.warn(
