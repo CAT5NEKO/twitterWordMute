@@ -14,12 +14,20 @@
       "strict_min_version": "128.0"
     }
   },
+  "permissions": [
+    "scripting"
+  ],
   "host_permissions": [
     "https://x.com/*",
     "https://www.x.com/*",
     "https://twitter.com/*",
     "https://www.twitter.com/*"
   ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
   "content_scripts": [
     {
       "matches": [

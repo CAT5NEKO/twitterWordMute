@@ -1,5 +1,14 @@
 (() => {
+  if (window.__xkePageHookStatus) {
+    console.info("[page-hook] already installed");
+    return;
+  }
+
   const KEYWORD_STORAGE_KEY = "xkeSpikeKeyword";
+  const isIsolatedWorld =
+    typeof browser !== "undefined" &&
+    Boolean(browser.runtime?.id);
+  const worldName = isIsolatedWorld ? "ISOLATED" : "MAIN";
   const TARGET_OPERATIONS = new Set([
     "HomeTimeline",
     "HomeLatestTimeline",
@@ -17,6 +26,7 @@
   const seenOperations = new Set();
   const status = {
     installed: true,
+    world: worldName,
     seenOperations,
     fetchRequests: 0,
     xhrRequests: 0,
@@ -28,10 +38,7 @@
   const badge = createBadge();
 
   window.__xkePageHookStatus = status;
-  document.documentElement?.setAttribute(
-    "data-xke-page-hook",
-    "installed",
-  );
+  updateWorldMarker();
   mountBadge();
 
   installFetchHook();
@@ -40,13 +47,34 @@
 
   function createBadge() {
     const element = document.createElement("div");
-    element.id = "xke-page-hook-badge";
-    element.textContent = "XKE hook";
+    element.id = `xke-page-hook-badge-${worldName.toLowerCase()}`;
+    element.textContent = `XKE ${worldName}`;
     element.style.cssText =
       "position:fixed;z-index:2147483647;right:8px;bottom:8px;" +
       "background:#1d9bf0;color:#fff;font:12px system-ui,sans-serif;" +
       "padding:4px 8px;border-radius:999px;pointer-events:none;opacity:.9;";
     return element;
+  }
+
+  function updateWorldMarker() {
+    const root = document.documentElement;
+
+    if (!root) {
+      setTimeout(updateWorldMarker, 50);
+      return;
+    }
+
+    if (
+      worldName === "MAIN" ||
+      !root.getAttribute("data-xke-page-hook-world")
+    ) {
+      root.setAttribute(
+        "data-xke-page-hook-world",
+        worldName,
+      );
+    }
+
+    root.setAttribute("data-xke-page-hook", "installed");
   }
 
   function mountBadge() {
@@ -62,7 +90,7 @@
   }
 
   function updateBadge(message) {
-    badge.textContent = message;
+    badge.textContent = `XKE ${worldName} ${message}`;
   }
 
   function installFetchHook() {
