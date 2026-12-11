@@ -14,6 +14,7 @@ const TARGET_OPERATIONS = new Set([
 ]);
 
 let activeKeyword = "";
+const seenOperationNames = new Set();
 
 loadActiveKeyword();
 
@@ -65,6 +66,14 @@ function removeAcceptEncodingHeader(details) {
 function createResponseFilter(details) {
   const operationName = extractOperationName(details.url);
 
+  if (!seenOperationNames.has(operationName)) {
+    seenOperationNames.add(operationName);
+    console.info(
+      "[network-spike] seen operation",
+      operationName,
+    );
+  }
+
   if (!TARGET_OPERATIONS.has(operationName)) {
     return {};
   }
@@ -107,6 +116,10 @@ function processResponseChunks(chunks, operationName, filter) {
       activeKeyword,
     );
 
+    console.info(
+      `[network-spike] ${operationName} removed ${removedCount}`,
+    );
+
     if (removedCount === 0) {
       filter.write(originalBytes);
       filter.close();
@@ -116,9 +129,6 @@ function processResponseChunks(chunks, operationName, filter) {
     const filteredText = JSON.stringify(responseJson);
     filter.write(new TextEncoder().encode(filteredText));
     filter.close();
-    console.info(
-      `[network-spike] ${operationName} removed ${removedCount}`,
-    );
   } catch (error) {
     filter.write(originalBytes);
     filter.close();
