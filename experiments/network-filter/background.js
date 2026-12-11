@@ -123,8 +123,11 @@ function createResponseFilter(details) {
   };
 
   filter.onerror = () => {
-    console.error("[network-spike] filter error", operationName);
-    filter.close();
+    console.warn(
+      "[network-spike] filter canceled",
+      operationName,
+      filter.error,
+    );
   };
 
   return {};

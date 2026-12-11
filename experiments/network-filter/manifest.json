@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "X Keyword Eraser Network Spike",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "GraphQLレスポンスからキーワード一致投稿を除去する検証用拡張機能",
   "browser_specific_settings": {
     "gecko": {
