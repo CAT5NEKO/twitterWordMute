@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>X Keyword Eraser 設定</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main class="options-page">
+      <header class="page-header">
+        <h1>X Keyword Eraser</h1>
+        <p class="page-description">Xの投稿をキーワードで非表示にします。</p>
+      </header>
+
+      <section class="settings-section">
+        <label class="switch-row">
+          <input id="enabled-input" type="checkbox">
+          <span>拡張機能を有効にする</span>
+        </label>
+      </section>
+
+      <section class="settings-section">
+        <h2>ミュート語</h2>
+        <form id="add-keyword-form" class="keyword-form">
+          <input
+            id="keyword-pattern-input"
+            class="text-input"
+            type="text"
+            maxlength="200"
+            placeholder="キーワードまたはフレーズ"
+            autocomplete="off"
+            required
+          >
+          <select id="keyword-mode-select" class="select-input">
+            <option value="substring">部分一致</option>
+            <option value="whole-word">単語単位</option>
+            <option value="regular-expression">正規表現</option>
+          </select>
+          <label class="inline-checkbox">
+            <input id="keyword-case-sensitive-input" type="checkbox">
+            <span>大文字小文字を区別</span>
+          </label>
+          <button class="primary-button" type="submit">追加</button>
+        </form>
+        <p id="keyword-form-status" class="status-text" aria-live="polite"></p>
+        <ul id="keyword-list" class="keyword-list"></ul>
+      </section>
+
+      <section class="settings-section">
+        <h2>対象</h2>
+        <label class="switch-row">
+          <input id="match-quoted-input" type="checkbox">
+          <span>引用投稿の中も対象にする</span>
+        </label>
+        <label class="switch-row">
+          <input id="match-author-input" type="checkbox">
+          <span>投稿者名も対象にする</span>
+        </label>
+        <label class="switch-row">
+          <input id="match-alt-input" type="checkbox">
+          <span>画像の代替テキストも対象にする</span>
+        </label>
+      </section>
+
+      <section class="settings-section">
+        <h2>テスト</h2>
+        <textarea
+          id="test-text-input"
+          class="text-area"
+          rows="4"
+          placeholder="判定したい文章を入力してください"
+        ></textarea>
+        <div class="button-row">
+          <button id="test-button" class="secondary-button" type="button">テスト</button>
+        </div>
+        <p id="test-result" class="status-text" aria-live="polite"></p>
+      </section>
+
+      <section class="settings-section">
+        <h2>バックアップ</h2>
+        <div class="button-row">
+          <button id="export-button" class="secondary-button" type="button">エクスポート</button>
+          <label class="file-input-label">
+            <span>インポート</span>
+            <input id="import-input" type="file" accept="application/json">
+          </label>
+        </div>
+        <p id="backup-status" class="status-text" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <script src="options.js" defer></script>
+  </body>
+</html>
