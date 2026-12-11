@@ -27,6 +27,7 @@
   const status = {
     installed: true,
     world: worldName,
+    keyword: getKeyword(),
     seenOperations,
     fetchRequests: 0,
     xhrRequests: 0,
@@ -557,6 +558,7 @@
 
     seenOperations.add(operationName);
     status.lastOperationName = operationName;
+    status.keyword = getKeyword();
     updateBadge(`XKE ${operationName}`);
     console.info("[page-hook] seen operation", operationName);
   }

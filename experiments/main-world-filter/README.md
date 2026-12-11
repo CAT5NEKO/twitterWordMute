@@ -4,6 +4,11 @@ XのGraphQLはService Worker経由のフォールバックで返されるため�
 
 このスパイクはページのMAIN worldで `fetch` と `XMLHttpRequest` をフックし、返ってきたJSONから一致投稿を除去します。
 
+## コンソールの用語
+
+- **ページコンソール**: Xのタブで `F12` または `Ctrl+Shift+K` を押して開くコンソール。Xページの `window`、`localStorage`、`[page-hook]` ログを確認する。
+- **ブラウザコンソール**: `Ctrl+Shift+J` で開くコンソール。拡張機能バックグラウンドの `[page-hook-bg]` ログを確認する。
+
 ## 読み込み
 
 1. `about:debugging#/runtime/this-firefox` を開く
@@ -12,7 +17,7 @@ XのGraphQLはService Worker経由のフォールバックで返されるため�
 
 ## キーワード設定
 
-Xのページで開発者ツールを開き、コンソールで設定します。
+Xのページコンソールで設定します。
 
 ```js
 localStorage.setItem("xkeSpikeKeyword", "消したい語")
@@ -22,7 +27,7 @@ localStorage.setItem("xkeSpikeKeyword", "消したい語")
 
 ## 確認
 
-ページのコンソールに次のログが出ます。
+ページコンソールに次のログが出ます。
 
 ```text
 [page-hook] installed
