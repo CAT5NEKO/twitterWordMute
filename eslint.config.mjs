@@ -26,7 +26,6 @@ export default [
       "src/**/*.js",
       "test/**/*.js",
       "support/**/*.js",
-      "experiments/**/*.js",
       "*.mjs",
     ],
     languageOptions: {
