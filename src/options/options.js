@@ -30,6 +30,9 @@ const keywordList = getElement("keyword-list");
 const matchQuotedInput = getElement("match-quoted-input");
 const matchAuthorInput = getElement("match-author-input");
 const matchAltInput = getElement("match-alt-input");
+const enableNetworkFilterInput = getElement(
+  "enable-network-filter-input",
+);
 const testTextInput = getElement("test-text-input");
 const testButton = getElement("test-button");
 const testResult = getElement("test-result");
@@ -84,6 +87,13 @@ function attachEventListeners() {
 
   matchAltInput.addEventListener("change", () => {
     updateOptionSetting("matchAltText", matchAltInput.checked);
+  });
+
+  enableNetworkFilterInput.addEventListener("change", () => {
+    updateOptionSetting(
+      "enableNetworkFilter",
+      enableNetworkFilterInput.checked,
+    );
   });
 
   testButton.addEventListener("click", () => {
@@ -297,6 +307,8 @@ function renderSettings() {
   matchQuotedInput.checked = currentSettings.options.matchQuotedPost;
   matchAuthorInput.checked = currentSettings.options.matchAuthorName;
   matchAltInput.checked = currentSettings.options.matchAltText;
+  enableNetworkFilterInput.checked =
+    currentSettings.options.enableNetworkFilter;
   renderKeywordList();
 }
 

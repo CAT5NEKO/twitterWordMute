@@ -102,6 +102,12 @@ h2 {
   accent-color: var(--accent);
 }
 
+.option-description {
+  margin: 4px 0 0 28px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
 .keyword-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 150px auto;

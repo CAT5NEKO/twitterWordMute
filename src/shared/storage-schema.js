@@ -12,6 +12,7 @@ export const DEFAULT_SETTINGS_OPTIONS = Object.freeze({
   matchQuotedPost: true,
   matchAuthorName: false,
   matchAltText: false,
+  enableNetworkFilter: true,
 });
 
 const ALLOWED_KEYWORD_MATCH_MODES = new Set(Object.values(KEYWORD_MATCH_MODE));
@@ -71,6 +72,8 @@ export function normalizeStoredSettings(rawSettings) {
       matchQuotedPost: rawSettings.options?.matchQuotedPost !== false,
       matchAuthorName: rawSettings.options?.matchAuthorName === true,
       matchAltText: rawSettings.options?.matchAltText === true,
+      enableNetworkFilter:
+        rawSettings.options?.enableNetworkFilter !== false,
     },
   };
 }

@@ -6,6 +6,13 @@ import {
 
 const CONTEXT_MENU_ID = "x-keyword-eraser-add-selection";
 const BADGE_BACKGROUND_COLOR = "#536471";
+const PAGE_HOOK_SCRIPT_ID = "xke-page-hook";
+const PAGE_HOOK_MATCHES = [
+  "https://x.com/*",
+  "https://www.x.com/*",
+  "https://twitter.com/*",
+  "https://www.twitter.com/*",
+];
 
 browser.runtime.onInstalled.addListener(() => {
   initializeExtension().catch((error) => {
@@ -46,9 +53,35 @@ browser.runtime.onMessage.addListener((message, sender) => {
 async function initializeExtension() {
   await initializeStoredSettings();
   await registerContextMenu();
+  await registerPageHookContentScript();
   await browser.action.setBadgeBackgroundColor({
     color: BADGE_BACKGROUND_COLOR,
   });
+}
+
+async function registerPageHookContentScript() {
+  if (!browser.scripting?.registerContentScripts) {
+    return;
+  }
+
+  try {
+    await browser.scripting.unregisterContentScripts({
+      ids: [PAGE_HOOK_SCRIPT_ID],
+    });
+  } catch (error) {
+    console.debug("X Keyword Eraser page hook unregister skipped", error);
+  }
+
+  await browser.scripting.registerContentScripts([
+    {
+      id: PAGE_HOOK_SCRIPT_ID,
+      matches: PAGE_HOOK_MATCHES,
+      js: ["page-hook.js"],
+      runAt: "document_start",
+      allFrames: false,
+      world: "MAIN",
+    },
+  ]);
 }
 
 async function initializeStoredSettings() {

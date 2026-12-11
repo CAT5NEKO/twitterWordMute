@@ -32,6 +32,7 @@ const buildOptions = {
   entryPoints: {
     content: "src/content/main.js",
     background: "src/background/main.js",
+    "page-hook": "src/page/main.js",
     options: "src/options/options.js",
     popup: "src/popup/popup.js",
   },

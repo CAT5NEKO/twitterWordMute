@@ -9,6 +9,7 @@ import { evaluatePostElement } from "./evaluate-post-element.js";
 import { observeTimelineMutations } from "./observe-timeline-mutations.js";
 import { collectPostRoots } from "./post-selectors.js";
 import { reportHiddenCount } from "./report-hidden-count.js";
+import { createSettingsBridge } from "./settings-bridge.js";
 import { watchApplicationNavigation } from "./watch-application-navigation.js";
 
 const RE_EVALUATION_DELAY_MILLISECONDS = 0;
@@ -30,6 +31,7 @@ function cancelScheduledFrame(handle) {
 
 export function createPostFilterController() {
   const hiddenPostRegistry = createHiddenPostRegistry();
+  const settingsBridge = createSettingsBridge();
 
   let settings = null;
   let matcher = compileKeywordMatcher([]);
@@ -43,6 +45,7 @@ export function createPostFilterController() {
   async function start() {
     settings = await readStoredSettings();
     matcher = compileKeywordMatcher(settings.keywords);
+    settingsBridge.publishSettings(settings);
 
     stopWatchingSettings = subscribeToStoredSettings(
       applySettings,
@@ -61,6 +64,7 @@ export function createPostFilterController() {
   function applySettings(nextSettings) {
     settings = normalizeStoredSettings(nextSettings);
     matcher = compileKeywordMatcher(settings.keywords);
+    settingsBridge.publishSettings(settings);
 
     cancelPendingReevaluation();
     hiddenPostRegistry.revealAll();
