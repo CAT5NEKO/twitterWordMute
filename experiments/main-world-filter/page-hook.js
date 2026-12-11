@@ -57,6 +57,7 @@
       return;
     }
 
+    root.setAttribute("data-xke-page-hook", "installed");
     root.append(badge);
   }
 
