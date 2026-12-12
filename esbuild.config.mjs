@@ -10,10 +10,13 @@ const staticFiles = [
   ["src/options/options.css", "options.css"],
   ["src/popup/popup.html", "popup.html"],
   ["src/popup/popup.css", "popup.css"],
+  ["src/icons/icon-48.png", "icons/icon-48.png"],
+  ["src/icons/icon-128.png", "icons/icon-128.png"],
 ];
 
 async function copyStaticFiles() {
   await mkdir(outputDirectory, { recursive: true });
+  await mkdir(`${outputDirectory}/icons`, { recursive: true });
   await Promise.all(
     staticFiles.map(([source, destination]) =>
       cp(source, `${outputDirectory}/${destination}`),

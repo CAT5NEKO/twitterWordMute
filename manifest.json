@@ -25,6 +25,10 @@
     "https://twitter.com/*",
     "https://www.twitter.com/*"
   ],
+  "icons": {
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
   "background": {
     "scripts": [
       "background.js"
@@ -67,6 +71,10 @@
     "open_in_tab": true
   },
   "action": {
+    "default_icon": {
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    },
     "default_popup": "popup.html",
     "default_title": "X Keyword Eraser"
   }
